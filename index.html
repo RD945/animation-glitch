@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reetam Dan | Multiversal Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;700;900&family=Permanent+Marker&family=Courier+Prime:wght@700&family=Rubik+Mono+One&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --spider-pink: #ff0055;
+            --spider-blue: #00d4ff;
+            --spider-dark: #070708;
+            
+            /* Dynamic glitch colors controlled by JS */
+            --glitch-c1: var(--spider-pink);
+            --glitch-c2: var(--spider-blue);
+        }
+
+        body {
+            background-color: var(--spider-dark);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Ben-Day Dots Texture */
+        .comic-bg {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 12px 12px;
+        }
+
+        .name-container {
+            display: flex;
+            gap: 0.1em;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .letter {
+            font-family: 'Bungee', cursive;
+            font-size: clamp(3rem, 12vw, 8rem);
+            position: relative;
+            display: inline-block;
+            color: white;
+            line-height: 1;
+            transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1.2), filter 0.3s ease;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Mutation Effect - Only for the normal white letter during wave */
+        .letter.mutate {
+            transform: scale(1.6);
+            filter: blur(4px) brightness(2.5);
+            z-index: 50;
+        }
+
+        /* Letter Ghosts - Inherit font from parent .letter */
+        .letter::before, .letter::after {
+            content: var(--char);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.08s steps(2);
+            transform: scale(1);
+            font-family: inherit; /* Crucial: ghost layers match the current font mutation */
+        }
+
+        /* Dynamic Colors for Ghosts */
+        .letter::before { color: var(--glitch-c1); }
+        .letter::after { color: var(--glitch-c2); }
+
+        /* OFFSET GLITCH */
+        .letter.glitch-offset::before {
+            opacity: 0.9;
+            transform: translate(-18px, -4px);
+            z-index: -1;
+        }
+        .letter.glitch-offset::after {
+            opacity: 0.9;
+            transform: translate(18px, 4px);
+            z-index: -2;
+        }
+
+        /* CHROMATIC SHIFT */
+        .letter.glitch-shift::before {
+            opacity: 1;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+            transform: translate(-10px, 2px);
+        }
+        .letter.glitch-shift::after {
+            opacity: 1;
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+            transform: translate(10px, -2px);
+        }
+
+        /* VERTICAL FRAGMENT GLITCH */
+        .letter.glitch-frag::before {
+            opacity: 0.8;
+            clip-path: inset(0 40% 0 40%);
+            transform: translate(0, -10px);
+        }
+        .letter.glitch-frag::after {
+            opacity: 0.8;
+            clip-path: inset(45% 0 45% 0);
+            transform: translate(0, 10px);
+            filter: contrast(2) brightness(1.5);
+        }
+
+        /* UI Styles */
+        .card-comic {
+            background: #111;
+            border: 2px solid rgba(255,255,255,0.05);
+            box-shadow: 6px 6px 0px var(--spider-pink);
+            transition: all 0.3s ease;
+        }
+        .card-comic:hover {
+            border-color: rgba(255,255,255,0.3);
+            transform: translate(-3px, -3px);
+            box-shadow: 12px 12px 0px var(--spider-blue);
+        }
+
+        .section-header {
+            font-family: 'Bungee', cursive;
+            background: white;
+            color: black;
+            display: inline-block;
+            padding: 0.2rem 1.2rem;
+            transform: skewX(-12deg);
+            margin-bottom: 2.5rem;
+        }
+
+        .github-pill {
+            background: white;
+            color: black;
+            font-weight: 900;
+            padding: 0.7rem 2.5rem;
+            clip-path: polygon(5% 0, 100% 0, 95% 100%, 0% 100%);
+            transition: transform 0.2s;
+            border-bottom: 4px solid var(--spider-pink);
+        }
+        .github-pill:hover {
+            transform: scale(1.05) rotate(-1deg);
+            background: var(--spider-blue);
+        }
+    </style>
+</head>
+<body class="comic-bg">
+
+    <nav class="fixed top-0 w-full z-50 p-6 flex justify-between items-center backdrop-blur-md border-b border-white/5">
+        <div class="font-black text-xl tracking-tighter">RD.OS</div>
+        <div class="hidden md:flex gap-8 uppercase text-[10px] font-black tracking-widest">
+            <a href="#about" class="hover:text-pink-500 transition-colors">About</a>
+            <a href="#projects" class="hover:text-blue-400 transition-colors">Projects</a>
+            <a href="https://github.com" target="_blank" class="text-white hover:text-pink-500 transition-all">Github</a>
+        </div>
+    </nav>
+
+    <section class="min-h-screen flex flex-col items-center justify-center p-6 pt-24 text-center">
+        <div id="status-line" class="mb-4 opacity-40 text-[9px] font-bold tracking-[0.8em] uppercase text-blue-300">
+            Scanning Dimensional Integrity...
+        </div>
+
+        <div class="name-container mb-12" id="glitch-name">
+            <!-- Letters injected by JS -->
+        </div>
+
+        <p class="max-w-2xl text-lg md:text-xl font-light opacity-70 leading-relaxed mb-10">
+            Creative developer navigating the multiversal web. Crafting <span class="text-pink-500 font-black italic">glitch-perfect</span> experiences and high-performance digital architectures.
+        </p>
+
+        <a href="https://github.com" target="_blank" class="github-pill">
+            OPEN SYSTEM_FILES
+        </a>
+    </section>
+
+    <!-- Content Sections -->
+    <section id="about" class="max-w-6xl mx-auto px-6 py-24 border-t border-white/5">
+        <h2 class="section-header text-2xl">The Mission</h2>
+        <div class="grid md:grid-cols-2 gap-12">
+            <div class="card-comic p-8">
+                <p class="text-xl italic font-black mb-4">"Structure in chaos, code in style."</p>
+                <p class="opacity-60 leading-relaxed">
+                    I believe technical excellence and bold design aren't mutually exclusive. I build software that performs with precision while maintaining a distinct, multiversal character.
+                </p>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white/5 p-5 border border-white/5 flex flex-col justify-center rounded">
+                    <span class="text-pink-500 font-black">CORE</span>
+                    <span class="text-[9px] uppercase opacity-40 tracking-wider">React / Next.js</span>
+                </div>
+                <div class="bg-white/5 p-5 border border-white/5 flex flex-col justify-center rounded">
+                    <span class="text-blue-400 font-black">LOGIC</span>
+                    <span class="text-[9px] uppercase opacity-40 tracking-wider">Node / TS / Python</span>
+                </div>
+                <div class="bg-white/5 p-5 border border-white/5 flex flex-col justify-center rounded">
+                    <span class="text-cyan-400 font-black">STYLE</span>
+                    <span class="text-[9px] uppercase opacity-40 tracking-wider">Tailwind / Canvas</span>
+                </div>
+                <div class="bg-white/5 p-5 border border-white/5 flex flex-col justify-center rounded">
+                    <span class="text-white font-black">INFRA</span>
+                    <span class="text-[9px] uppercase opacity-40 tracking-wider">Cloud / DevOps</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="max-w-6xl mx-auto px-6 py-24">
+        <h2 class="section-header text-2xl">Dimensional Assets</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="card-comic p-6">
+                <div class="h-32 bg-pink-600/5 mb-4 flex items-center justify-center text-3xl opacity-30">🕸️</div>
+                <h3 class="font-black uppercase mb-1">Web-Slinger</h3>
+                <p class="text-[11px] opacity-40">Advanced DOM traversal engine.</p>
+            </div>
+            <div class="card-comic p-6">
+                <div class="h-32 bg-blue-600/5 mb-4 flex items-center justify-center text-3xl opacity-30">⚡</div>
+                <h3 class="font-black uppercase mb-1">Anomaly-DB</h3>
+                <p class="text-[11px] opacity-40">Cross-shard state sync.</p>
+            </div>
+            <div class="card-comic p-6">
+                <div class="h-32 bg-blue-400/5 mb-4 flex items-center justify-center text-3xl opacity-30">🌀</div>
+                <h3 class="font-black uppercase mb-1">Vortex-UI</h3>
+                <p class="text-[11px] opacity-40">Kinetic component library.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="p-16 text-center opacity-10 text-[8px] tracking-[1em] uppercase font-black">
+        Earth-1610 // Reetam Dan // Protocol Verified
+    </footer>
+
+    <script>
+        const nameText = "REETAM DAN";
+        const container = document.getElementById('glitch-name');
+        const statusLine = document.getElementById('status-line');
+        const letters = [];
+
+        // Shade Palettes
+        const redShades = ['#ff0055', '#ff1a1a', '#ff4d4d', '#cc0000', '#ff0077', '#ff3366'];
+        const blueShades = ['#00d4ff', '#0077ff', '#00ffff', '#3399ff', '#0055ff', '#00ccff'];
+        
+        // Font Palette (Spider-Verse multiversal styles)
+        const multiversalFonts = [
+            'Bungee', 
+            'Permanent Marker', 
+            'Courier Prime', 
+            'VT323', 
+            'Rubik Mono One'
+        ];
+
+        // 1. Setup Letters
+        nameText.split('').forEach((char, index) => {
+            const span = document.createElement('span');
+            span.className = 'letter';
+            if (char === ' ') {
+                span.style.width = '0.5em';
+                container.appendChild(span);
+                return;
+            }
+            span.innerText = char;
+            span.style.setProperty('--char', `'${char}'`);
+            container.appendChild(span);
+            letters.push(span);
+        });
+
+        // 2. Wave Glitch Sequence
+        async function runWaveIntro() {
+            const delay = 180;
+            statusLine.innerText = "Initiating Multiversal Wave Scan...";
+            
+            for (let i = 0; i < letters.length; i++) {
+                setTimeout(() => {
+                    const el = letters[i];
+                    const nextEl = letters[i + 1];
+
+                    if (nextEl) nextEl.classList.add('mutate');
+                    el.classList.remove('mutate');
+                    
+                    const types = ['glitch-offset', 'glitch-shift', 'glitch-frag'];
+                    applyGlitch(el, types[Math.floor(Math.random() * types.length)], 400);
+                }, i * delay);
+            }
+            
+            await new Promise(r => setTimeout(r, letters.length * delay + 600));
+            statusLine.innerText = "Dimensional Sync Complete // Anomalies Detected";
+            startRandomGlitching();
+        }
+
+        // 3. Glitch Application Helper (Updated with Font Mutation)
+        function applyGlitch(el, type, duration) {
+            // Random colors
+            const c1 = redShades[Math.floor(Math.random() * redShades.length)];
+            const c2 = blueShades[Math.floor(Math.random() * blueShades.length)];
+            
+            // Random font
+            const randomFont = multiversalFonts[Math.floor(Math.random() * multiversalFonts.length)];
+            
+            el.style.setProperty('--glitch-c1', c1);
+            el.style.setProperty('--glitch-c2', c2);
+            el.style.fontFamily = randomFont; // Swap font for white and ghost layers
+            
+            el.classList.add(type);
+            
+            const x = (Math.random() * 8 - 4); 
+            const y = (Math.random() * 6 - 3);
+            const rot = (Math.random() * 6 - 3);
+            el.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+            
+            setTimeout(() => {
+                el.classList.remove(type);
+                el.style.transform = '';
+                el.style.fontFamily = 'Bungee'; // Reset to default
+            }, duration);
+        }
+
+        // 4. Multi-Letter Randomized Glitch Logic
+        function startRandomGlitching() {
+            function trigger() {
+                const roll = Math.random();
+                let count;
+
+                if (roll > 0.92) {
+                    count = Math.floor(letters.length * 0.5); 
+                } else if (roll > 0.7) {
+                    count = 3; 
+                } else if (roll > 0.3) {
+                    count = 2; 
+                } else {
+                    count = 1; 
+                }
+
+                const shuffled = [...letters].sort(() => 0.5 - Math.random());
+                const selected = shuffled.slice(0, count);
+
+                selected.forEach(letter => {
+                    const types = ['glitch-offset', 'glitch-shift', 'glitch-frag'];
+                    const randomType = types[Math.floor(Math.random() * types.length)];
+                    applyGlitch(letter, randomType, Math.random() * 150 + 100);
+                });
+
+                setTimeout(trigger, Math.random() * 1200 + 400);
+            }
+            trigger();
+        }
+
+        window.onload = () => setTimeout(runWaveIntro, 500);
+    </script>
+</body>
+</html>
